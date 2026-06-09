@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Craques ABMAIS ⚽</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --green-dark: #00640A;
+  --green-mid: #00880F;
+  --green-bright: #00A550;
+  --green-neon: #00E676;
+  --yellow: #FFC107;
+  --gold: #D4A017;
+  --gold-light: #FFD54F;
+  --dark: #050D05;
+  --card-bg: rgba(0,60,15,0.55);
+  --card-border: rgba(0,200,80,0.18);
+  --text-muted: rgba(255,255,255,0.5);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body { height:100%; overflow:hidden; background:#000; }
+body { font-family:'Inter',sans-serif; color:#fff; }
+
+.screen { position:fixed; inset:0; display:none; flex-direction:column; overflow:hidden; }
+.screen.active { display:flex; }
+
+/* ══ SPLASH ══ */
+#splash { background:#000; }
+
+.splash-gif {
+  position:absolute; inset:0;
+  width:100%; height:100%;
+  object-fit:cover;
+  object-position:center center;
+}
+
+/* botão invisível posicionado sobre o botão do GIF */
+.splash-btn-area {
+  position:absolute;
+  bottom:22%;
+  left:50%;
+  transform:translateX(-50%);
+  width:75%;
+  height:9%;
+  background:transparent;
+  border:none;
+  cursor:pointer;
+  border-radius:50px;
+  z-index:10;
+  animation:btnGlow 2s ease-in-out infinite;
+}
+@keyframes btnGlow {
+  0%,100%{ box-shadow: 0 0 0px rgba(255,193,7,0); }
+  50%{ box-shadow: 0 0 22px rgba(255,193,7,0.45), 0 0 50px rgba(255,193,7,0.2); }
+}
+
+/* ══ CADASTRO ══ */
+#cadastro {
+  background:radial-gradient(ellipse at 50% 0%,#0D3D1A 0%,#050D05 65%);
+  align-items:center; justify-content:center; padding:40px 24px;
+}
+.cad-icon { font-size:52px; margin-bottom:14px; animation:floatAnim 3s ease-in-out infinite; }
+@keyframes floatAnim { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+.cad-title { font-family:'Bebas Neue',sans-serif; font-size:34px; letter-spacing:3px; color:var(--yellow); }
+.cad-sub { font-size:13px; color:var(--text-muted); margin:6px 0 28px; text-align:center; line-height:1.5; }
+.form-wrap { width:100%; max-width:360px; }
+.field { margin-bottom:14px; }
+.field label { display:block; font-size:10px; letter-spacing:2.5px; color:var(--green-neon); text-transform:uppercase; margin-bottom:7px; font-weight:700; }
+.field input { width:100%; padding:14px 16px; background:rgba(0,100,40,0.18); border:1px solid rgba(0,200,80,0.2); border-radius:12px; color:#fff; font-size:16px; outline:none; transition:border-color 0.2s; }
+.field input:focus { border-color:var(--green-neon); }
+.btn-cad { width:100%; padding:16px; background:linear-gradient(135deg,#FFE033,#F9A825); border:none; border-radius:12px; font-family:'Bebas Neue',sans-serif; font-size:19px; letter-spacing:2px; color:#0A2010; cursor:pointer; margin-top:6px; animation:vibrate 2s ease-in-out infinite; }
+@keyframes vibrate { 0%,100%{transform:scale(1)} 50%{transform:scale(1.025)} }
+.btn-cad:active { transform:scale(0.98)!important; }
+.cad-disclaimer { font-size:11px; color:rgba(255,255,255,0.22); text-align:center; margin-top:20px; line-height:1.7; }
+
+/* ══ MAIN ══ */
+#main { background:var(--dark); }
+.topbar { background:linear-gradient(180deg,#0A1F0A 0%,var(--dark) 100%); padding:16px 18px 12px; border-bottom:1px solid var(--card-border); display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
+.topbar-logo { font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:2px; color:var(--yellow); }
+.topbar-logo span { color:#fff; }
+.topbar-name { font-size:12px; font-weight:700; color:var(--green-neon); }
+.pts-badge { display:inline-flex; align-items:center; gap:5px; background:rgba(212,160,23,0.15); border:1px solid rgba(212,160,23,0.3); padding:3px 10px; border-radius:20px; font-size:12px; font-weight:700; color:var(--gold-light); margin-top:3px; }
+
+.tab-content { flex:1; overflow-y:auto; padding:14px 14px 0; }
+.tab-content::-webkit-scrollbar { width:3px; }
+.tab-content::-webkit-scrollbar-thumb { background:var(--green-dark); border-radius:2px; }
+.tab-pane { display:none; animation:fadeIn 0.25s ease; }
+.tab-pane.active { display:block; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+.sec-title { font-family:'Bebas Neue',sans-serif; font-size:20px; letter-spacing:2px; color:var(--yellow); margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+
+.game-card { background:var(--card-bg); border:1px solid var(--card-border); border-radius:14px; padding:14px; margin-bottom:10px; position:relative; overflow:hidden; }
+.game-card::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(0,165,80,0.04) 0%,transparent 60%); pointer-events:none; }
+.game-meta { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.game-group { font-size:9px; letter-spacing:2.5px; color:var(--green-neon); text-transform:uppercase; font-weight:700; }
+.status-badge { font-size:9px; letter-spacing:1px; padding:3px 9px; border-radius:20px; font-weight:800; text-transform:uppercase; }
+.status-aberto { color:#2E7D32; background:rgba(46,125,50,0.12); }
+.status-encerrado { color:#757575; background:rgba(117,117,117,0.1); }
+.status-ao_vivo { color:#EF5350; background:rgba(239,83,80,0.12); animation:pulseBadge 1s infinite; }
+.status-fechado { color:#F57C00; background:rgba(245,124,0,0.12); }
+@keyframes pulseBadge { 0%,100%{opacity:1} 50%{opacity:0.6} }
+
+.game-teams { display:flex; align-items:center; justify-content:space-between; margin-bottom:11px; }
+.team-side { display:flex; flex-direction:column; align-items:center; gap:4px; flex:1; }
+.team-flag { font-size:32px; }
+.team-name { font-size:11px; font-weight:700; text-align:center; }
+.vs-block { flex:0 0 auto; text-align:center; padding:0 10px; }
+.vs-text { font-family:'Bebas Neue',sans-serif; font-size:13px; color:rgba(255,255,255,0.35); }
+.score-live { font-family:'Bebas Neue',sans-serif; font-size:30px; color:var(--yellow); letter-spacing:2px; line-height:1; }
+.game-footer { display:flex; align-items:center; justify-content:space-between; }
+.game-dt { font-size:10px; color:var(--text-muted); }
+.btn-palpitar { padding:8px 18px; background:linear-gradient(135deg,#FFE033,#F9A825); border:none; border-radius:20px; font-family:'Bebas Neue',sans-serif; font-size:13px; letter-spacing:1px; color:#0A2010; cursor:pointer; animation:vibrate 2.5s ease-in-out infinite; transition:transform 0.1s; }
+.btn-palpitar:active { transform:scale(0.95)!important; }
+.already-done { font-size:11px; color:var(--green-neon); font-weight:700; }
+.btn-closed { font-size:11px; color:var(--text-muted); background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); padding:7px 14px; border-radius:20px; }
+
+.rank-card { background:var(--card-bg); border:1px solid var(--card-border); border-radius:14px; margin-bottom:8px; }
+.rank-row { display:flex; align-items:center; padding:13px 14px; gap:10px; }
+.rank-pos { font-family:'Bebas Neue',sans-serif; font-size:20px; width:26px; text-align:center; flex-shrink:0; color:rgba(255,255,255,0.35); }
+.rank-pos.gold{color:#FFD700;} .rank-pos.silver{color:#C0C0C0;} .rank-pos.bronze{color:#CD7F32;}
+.rank-avatar { width:38px; height:38px; border-radius:50%; background:linear-gradient(135deg,var(--green-dark),var(--green-bright)); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px; flex-shrink:0; }
+.rank-info { flex:1; }
+.rank-name { font-weight:700; font-size:13px; }
+.rank-stats { font-size:10px; color:var(--text-muted); margin-top:2px; }
+.rank-pts { font-family:'Bebas Neue',sans-serif; font-size:26px; color:var(--yellow); }
+.rank-move { font-size:13px; margin-left:4px; }
+.you-tag { font-size:9px; color:var(--green-neon); margin-left:6px; }
+
+.mp-card { background:var(--card-bg); border:1px solid var(--card-border); border-radius:14px; padding:14px; margin-bottom:10px; }
+.mp-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:7px; }
+.mp-game { font-weight:700; font-size:13px; }
+.mp-pts { font-family:'Bebas Neue',sans-serif; font-size:22px; color:var(--yellow); }
+.mp-info { font-size:11px; color:var(--text-muted); }
+.mp-tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.tag { padding:3px 10px; border-radius:20px; font-size:10px; font-weight:700; }
+.tag-pend { background:rgba(107,114,128,0.15); color:#9CA3AF; }
+.tag-hit { background:rgba(34,197,94,0.12); color:#22C55E; }
+
+.ach-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.ach-card { background:var(--card-bg); border:1px solid var(--card-border); border-radius:13px; padding:16px; text-align:center; }
+.ach-icon { font-size:34px; margin-bottom:7px; filter:grayscale(0.85); }
+.ach-name { font-size:11px; font-weight:700; margin-bottom:3px; }
+.ach-desc { font-size:9px; color:rgba(255,255,255,0.38); line-height:1.4; }
+.ach-lock { font-size:9px; color:rgba(255,255,255,0.18); margin-top:5px; }
+
+.bottom-nav { display:flex; flex-shrink:0; background:#070F07; border-top:1px solid var(--card-border); }
+.nav-btn { flex:1; padding:9px 4px 14px; background:none; border:none; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; font-size:9px; letter-spacing:0.5px; color:rgba(255,255,255,0.35); transition:color 0.2s; text-transform:uppercase; }
+.nav-btn.active { color:var(--green-neon); }
+.nav-icon { font-size:19px; }
+
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:200; display:none; align-items:flex-end; justify-content:center; }
+.modal-overlay.open { display:flex; animation:fadeIn 0.2s ease; }
+.modal { background:#091A09; border:1px solid var(--card-border); border-radius:22px 22px 0 0; padding:22px 20px 36px; width:100%; max-width:480px; max-height:90vh; overflow-y:auto; }
+.modal-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
+.modal-title { font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:2px; color:var(--yellow); }
+.btn-close { background:rgba(255,255,255,0.08); border:none; border-radius:50%; width:30px; height:30px; color:#fff; cursor:pointer; font-size:15px; }
+.modal-teams { display:flex; align-items:center; justify-content:center; gap:14px; margin-bottom:20px; padding:14px; background:rgba(0,100,40,0.14); border-radius:12px; }
+.m-team { text-align:center; }
+.m-flag { font-size:36px; }
+.m-name { font-size:11px; color:rgba(255,255,255,0.65); margin-top:3px; }
+.m-vs { font-family:'Bebas Neue',sans-serif; font-size:18px; color:rgba(255,255,255,0.25); }
+.field-label { font-size:9px; letter-spacing:2.5px; color:var(--green-neon); text-transform:uppercase; margin-bottom:8px; display:block; font-weight:700; }
+.score-row { display:flex; align-items:center; gap:10px; margin-bottom:18px; }
+.score-wrap { flex:1; text-align:center; }
+.score-wrap small { font-size:10px; color:var(--text-muted); display:block; margin-bottom:5px; }
+.score-inp { width:100%; padding:11px; text-align:center; background:rgba(0,100,40,0.18); border:1px solid var(--card-border); border-radius:10px; color:#fff; font-size:26px; font-weight:800; outline:none; }
+.score-dash { font-size:22px; color:rgba(255,255,255,0.25); margin-top:18px; }
+.winner-row { display:flex; gap:7px; margin-bottom:18px; }
+.w-btn { flex:1; padding:10px 4px; background:rgba(0,50,20,0.4); border:1px solid var(--card-border); border-radius:10px; color:rgba(255,255,255,0.55); cursor:pointer; font-size:11px; font-weight:700; transition:all 0.15s; }
+.w-btn.active { background:rgba(0,165,80,0.18); border-color:var(--green-neon); color:var(--green-neon); }
+.player-sel { width:100%; padding:12px; background:rgba(0,100,40,0.18); border:1px solid var(--card-border); border-radius:10px; color:#fff; font-size:14px; outline:none; margin-bottom:18px; }
+.player-sel option { background:#091A09; }
+.btn-confirm { width:100%; padding:15px; background:linear-gradient(135deg,var(--green-mid),var(--green-dark)); border:none; border-radius:12px; font-family:'Bebas Neue',sans-serif; font-size:19px; letter-spacing:2px; color:#fff; cursor:pointer; }
+
+.success-toast { position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:rgba(5,30,8,0.97); border:1px solid var(--green-neon); border-radius:20px; padding:32px 28px; text-align:center; z-index:300; display:none; min-width:260px; }
+.success-toast.open { display:block; animation:popIn 0.35s cubic-bezier(0.34,1.56,0.64,1); }
+@keyframes popIn { from{opacity:0;transform:translate(-50%,-50%) scale(0.7)} to{opacity:1;transform:translate(-50%,-50%) scale(1)} }
+.toast-icon { font-size:60px; margin-bottom:12px; }
+.toast-title { font-family:'Bebas Neue',sans-serif; font-size:28px; color:var(--yellow); letter-spacing:2px; }
+.toast-sub { font-size:12px; color:var(--text-muted); margin-top:6px; line-height:1.5; }
+
+.notif-bar { position:fixed; top:16px; left:50%; transform:translateX(-50%); background:rgba(0,40,12,0.96); border:1px solid var(--green-neon); border-radius:12px; padding:11px 18px; z-index:400; max-width:88%; width:340px; display:none; align-items:center; gap:10px; font-size:12px; }
+.notif-bar.open { display:flex; animation:slideDown 0.3s ease; }
+@keyframes slideDown { from{opacity:0;transform:translateX(-50%) translateY(-12px)} to{opacity:1;transform:translateX(-50%) translateY(0)} }
+
+.confetti-piece { position:fixed; top:-20px; border-radius:2px; animation:confettiFall linear forwards; pointer-events:none; z-index:350; }
+@keyframes confettiFall { to{transform:translateY(110vh) rotate(720deg);opacity:0} }
+
+.empty-state { text-align:center; padding:50px 20px; }
+.empty-icon { font-size:56px; margin-bottom:12px; opacity:0.45; }
+.empty-txt { color:var(--text-muted); font-size:13px; line-height:1.6; }
+.round-divider { font-size:10px; letter-spacing:2px; color:rgba(255,255,255,0.28); text-transform:uppercase; margin:14px 0 8px; padding-left:2px; }
+.spacer { height:70px; }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div class="screen active" id="splash">
+  <img class="splash-gif" id="splashImg"
+    src="produzido%20por%20EMBAIXADORES%20DA%20CULTURA%20ABMAIS%20URBANISMO.gif"
+    alt="Craques ABMAIS"/>
+  <button class="splash-btn-area" onclick="goTo('cadastro')" aria-label="Entrar em Campo"></button>
+</div>
+
+<!-- CADASTRO -->
+<div class="screen" id="cadastro">
+  <div class="cad-icon">⚽</div>
+  <div class="cad-title">VAMOS JOGAR!</div>
+  <p class="cad-sub">Cadastre-se para entrar<br>no bolão da Copa 2026</p>
+  <div class="form-wrap">
+    <div class="field"><label>Nome completo</label><input type="text" id="inp-name" placeholder="Seu nome..." autocomplete="name"/></div>
+    <div class="field"><label>E-mail corporativo</label><input type="email" id="inp-email" placeholder="seu@abmais.com.br" autocomplete="email"/></div>
+    <button class="btn-cad" onclick="doLogin()">🏆 ENTRAR NO BOLÃO</button>
+    <p class="cad-disclaimer">Apenas para colaboradores ABMAIS<br>Bolão recreativo · Sem apostas financeiras</p>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="screen" id="main">
+  <div class="topbar">
+    <div class="topbar-logo"><span>CRAQUES</span> ABMAIS ⚽</div>
+    <div style="text-align:right">
+      <div class="topbar-name" id="user-name-display">—</div>
+      <div class="pts-badge">🏆 <span id="user-pts">0</span> pts</div>
+    </div>
+  </div>
+  <div class="tab-content">
+    <div class="tab-pane active" id="tab-jogos"><div class="sec-title">⚽ JOGOS DA COPA 2026</div><div id="games-list"></div><div class="spacer"></div></div>
+    <div class="tab-pane" id="tab-ranking"><div class="sec-title">🏆 RANKING AO VIVO</div><div id="ranking-list"></div></div>
+    <div class="tab-pane" id="tab-meus"><div class="sec-title">🎯 MEUS PALPITES</div><div id="meus-list"></div></div>
+    <div class="tab-pane" id="tab-conquistas"><div class="sec-title">🏅 CONQUISTAS</div><div class="ach-grid" id="ach-grid"></div><div class="spacer"></div></div>
+  </div>
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('jogos',this)"><span class="nav-icon">⚽</span>Jogos</button>
+    <button class="nav-btn" onclick="switchTab('ranking',this)"><span class="nav-icon">🏆</span>Ranking</button>
+    <button class="nav-btn" onclick="switchTab('meus',this)"><span class="nav-icon">🎯</span>Meus</button>
+    <button class="nav-btn" onclick="switchTab('conquistas',this)"><span class="nav-icon">🏅</span>Conquistas</button>
+  </nav>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">⚽ SEU PALPITE</span><button class="btn-close" onclick="closeModalDirect()">✕</button></div>
+    <div class="modal-teams" id="modal-teams"></div>
+    <span class="field-label">Placar da Partida</span>
+    <div class="score-row">
+      <div class="score-wrap"><small id="score-home-label">Casa</small><input type="number" min="0" max="20" class="score-inp" id="inp-home-goals" value="0"/></div>
+      <span class="score-dash">–</span>
+      <div class="score-wrap"><small id="score-away-label">Fora</small><input type="number" min="0" max="20" class="score-inp" id="inp-away-goals" value="0"/></div>
+    </div>
+    <span class="field-label">Quem vai vencer?</span>
+    <div class="winner-row" id="winner-row"></div>
+    <span class="field-label">Quem vai marcar gol?</span>
+    <select class="player-sel" id="player-sel"><option value="">Selecione um jogador...</option></select>
+    <button class="btn-confirm" onclick="savePalpite()">✅ CONFIRMAR PALPITE</button>
+  </div>
+</div>
+
+<div class="success-toast" id="success-toast">
+  <div class="toast-icon">✅</div>
+  <div class="toast-title">PALPITE<br>REGISTRADO!</div>
+  <div class="toast-sub">Agora é torcer e aguardar<br>o apito final. 🙌</div>
+</div>
+
+<div class="notif-bar" id="notif-bar">
+  <span id="notif-icon" style="font-size:18px"></span>
+  <span id="notif-msg"></span>
+</div>
+
+<script>
+const STATE={user:null,palpites:[],winner:''};
+const ACHIEVEMENTS=[
+  {id:'rei',icon:'👑',name:'Rei dos Palpites',desc:'Maior pontuação geral'},
+  {id:'mestre',icon:'🎯',name:'Mestre dos Placares',desc:'3 placares exatos'},
+  {id:'artilheiro',icon:'⚽',name:'Artilheiro Visionário',desc:'5 marcadores acertados'},
+  {id:'sequencia',icon:'🔥',name:'Sequência Quente',desc:'5 acertos consecutivos'},
+  {id:'craque',icon:'🏆',name:'Craque ABMAIS',desc:'Líder geral do ranking'},
+  {id:'raiz',icon:'💚',name:'Torcedor Raiz',desc:'Palpitou em todos os jogos'},
+];
+const MOCK_RANKING=[
+  {name:'Fabiana Torres',pts:8,palpites:5,acertos:73,move:'up'},
+  {name:'Danilo Carvalho',pts:7,palpites:5,acertos:62,move:'down'},
+  {name:'Ingrid Santos',pts:5,palpites:4,acertos:55,move:'same'},
+  {name:'Felipe Costa',pts:4,palpites:5,acertos:42,move:'up'},
+  {name:'Matheus Nunes',pts:3,palpites:3,acertos:38,move:'down'},
+];
+const PLAYERS={
+  'Brasil':['Vinicius Jr','Rodrygo','Endrick','Richarlison','Paquetá','Bruno Guimarães','Casemiro','Militão','Marquinhos','Danilo','Alisson','Raphinha','Gabriel Jesus','Gerson','André'],
+  'Marrocos':['Hakimi','En-Nesyri','Ziyech','Ounahi','Amrabat','Aguerd','Bounou','Sabiri','Dari','El Yamiq','Mazraoui'],
+  'Escócia':['Robertson','McTominay','McGinn','Adams','Tierney','Hanley','Gordon','Christie','McKenna','McGregor','Dykes'],
+  'Haiti':['Saivet','Nazon','Alix','Joseph','Pierrot','Cajuste','Etienne','Jean','Pierre','Fleurival','Merisier'],
+  'México':['Lozano','Jiménez','Antuna','Herrera','Guardado','Moreno','Álvarez','Sánchez','Corona','Ochoa','Araujo'],
+  'Alemanha':['Müller','Kimmich','Musiala','Gnabry','Havertz','Rüdiger','Neuer','Gündogan','Goretzka','Brandt','Wirtz'],
+  'Argentina':['Messi','Di María','Lautaro','Álvarez','De Paul','Mac Allister','Paredes','Molina','Tagliafico','Romero','Enzo Fernández'],
+  'França':['Mbappé','Griezmann','Giroud','Dembélé','Tchouaméni','Camavinga','Rabiot','Pavard','Upamecano','Hernández','Maignan'],
+  'Portugal':['Ronaldo','Bruno Fernandes','Bernardo Silva','Félix','Vitinha','Rúben Neves','Cancelo','Dias','Pepe','Costa','Diogo Jota'],
+  'Inglaterra':['Bellingham','Saka','Kane','Foden','Rashford','Walker','Trippier','Rice','Henderson','Grealish','Pickford'],
+  'Espanha':['Yamal','Morata','Williams','Olmo','Pedri','Fabián','Rodri','Carvajal','Laporte','Le Normand','Simón'],
+  'Holanda':['Depay','Gakpo','Van Dijk','De Jong','De Ligt','Dumfries','Berghuis','Weghorst','Noppert','Blind','Veerman'],
+};
+const GAMES=[
+  {id:1,grupo:'A',rodada:'1ª',data:'11/06',hora:'16:00',casa:'México',fora:'África do Sul',cidade:'Cidade do México',status:'encerrado',sc:1,sf:0},
+  {id:2,grupo:'B',rodada:'1ª',data:'11/06',hora:'23:00',casa:'Coreia do Sul',fora:'Dinamarca',cidade:'Guadalajara',status:'encerrado',sc:1,sf:2},
+  {id:3,grupo:'C',rodada:'1ª',data:'12/06',hora:'16:00',casa:'Canadá',fora:'Itália',cidade:'Toronto',status:'encerrado',sc:0,sf:1},
+  {id:4,grupo:'D',rodada:'1ª',data:'12/06',hora:'22:00',casa:'Estados Unidos',fora:'Paraguai',cidade:'Los Angeles',status:'encerrado',sc:2,sf:0},
+  {id:5,grupo:'E',rodada:'1ª',data:'13/06',hora:'01:00',casa:'Austrália',fora:'Turquia',cidade:'Vancouver',status:'encerrado',sc:1,sf:1},
+  {id:6,grupo:'F',rodada:'1ª',data:'13/06',hora:'16:00',casa:'Catar',fora:'Suíça',cidade:'San Francisco',status:'encerrado',sc:0,sf:3},
+  {id:7,grupo:'C',rodada:'1ª',data:'13/06',hora:'19:00',casa:'Brasil',fora:'Marrocos',cidade:'Nova York/NJ',status:'encerrado',sc:2,sf:1},
+  {id:8,grupo:'C',rodada:'1ª',data:'13/06',hora:'22:00',casa:'Haiti',fora:'Escócia',cidade:'Boston',status:'encerrado',sc:0,sf:2},
+  {id:9,grupo:'G',rodada:'1ª',data:'14/06',hora:'14:00',casa:'Alemanha',fora:'Curaçao',cidade:'Houston',status:'encerrado',sc:4,sf:0},
+  {id:10,grupo:'H',rodada:'1ª',data:'14/06',hora:'17:00',casa:'Holanda',fora:'Japão',cidade:'Dallas',status:'encerrado',sc:2,sf:1},
+  {id:11,grupo:'I',rodada:'1ª',data:'14/06',hora:'20:00',casa:'Costa do Marfim',fora:'Equador',cidade:'Filadélfia',status:'encerrado',sc:1,sf:1},
+  {id:12,grupo:'J',rodada:'1ª',data:'14/06',hora:'23:00',casa:'Ucrânia',fora:'Tunísia',cidade:'Monterrey',status:'encerrado',sc:2,sf:0},
+  {id:13,grupo:'K',rodada:'1ª',data:'15/06',hora:'13:00',casa:'Espanha',fora:'Cabo Verde',cidade:'Atlanta',status:'encerrado',sc:3,sf:0},
+  {id:14,grupo:'L',rodada:'1ª',data:'15/06',hora:'16:00',casa:'Bélgica',fora:'Egito',cidade:'Seattle',status:'encerrado',sc:2,sf:1},
+  {id:15,grupo:'K',rodada:'1ª',data:'15/06',hora:'19:00',casa:'Arábia Saudita',fora:'Uruguai',cidade:'Miami',status:'encerrado',sc:0,sf:2},
+  {id:16,grupo:'L',rodada:'1ª',data:'15/06',hora:'22:00',casa:'Irã',fora:'Nova Zelândia',cidade:'Los Angeles',status:'encerrado',sc:1,sf:0},
+  {id:17,grupo:'A',rodada:'1ª',data:'16/06',hora:'14:00',casa:'Argentina',fora:'Argélia',cidade:'Kansas City',status:'encerrado',sc:3,sf:1},
+  {id:18,grupo:'B',rodada:'1ª',data:'16/06',hora:'16:00',casa:'França',fora:'Senegal',cidade:'Nova York/NJ',status:'encerrado',sc:2,sf:0},
+  {id:19,grupo:'A',rodada:'1ª',data:'16/06',hora:'19:00',casa:'Iraque',fora:'Noruega',cidade:'Boston',status:'encerrado',sc:0,sf:1},
+  {id:20,grupo:'B',rodada:'1ª',data:'17/06',hora:'01:00',casa:'Áustria',fora:'Jordânia',cidade:'San Francisco',status:'encerrado',sc:2,sf:0},
+  {id:21,grupo:'D',rodada:'1ª',data:'17/06',hora:'14:00',casa:'Portugal',fora:'RD Congo',cidade:'Houston',status:'encerrado',sc:3,sf:0},
+  {id:22,grupo:'F',rodada:'1ª',data:'17/06',hora:'17:00',casa:'Inglaterra',fora:'Croácia',cidade:'Dallas',status:'encerrado',sc:2,sf:0},
+  {id:23,grupo:'F',rodada:'1ª',data:'17/06',hora:'20:00',casa:'Gana',fora:'Panamá',cidade:'Toronto',status:'encerrado',sc:1,sf:1},
+  {id:24,grupo:'D',rodada:'1ª',data:'17/06',hora:'23:00',casa:'Uzbequistão',fora:'Colômbia',cidade:'Cidade do México',status:'encerrado',sc:0,sf:2},
+  {id:25,grupo:'B',rodada:'2ª',data:'18/06',hora:'13:00',casa:'Dinamarca',fora:'África do Sul',cidade:'Atlanta',status:'ao_vivo',sc:1,sf:0},
+  {id:26,grupo:'C',rodada:'2ª',data:'18/06',hora:'16:00',casa:'Suíça',fora:'Itália',cidade:'Los Angeles',status:'fechado',sc:null,sf:null},
+  {id:27,grupo:'A',rodada:'2ª',data:'18/06',hora:'19:00',casa:'Canadá',fora:'Catar',cidade:'Vancouver',status:'fechado',sc:null,sf:null},
+  {id:28,grupo:'B',rodada:'2ª',data:'18/06',hora:'22:00',casa:'México',fora:'Coreia do Sul',cidade:'Guadalajara',status:'aberto',sc:null,sf:null},
+  {id:29,grupo:'E',rodada:'2ª',data:'19/06',hora:'01:00',casa:'Turquia',fora:'Paraguai',cidade:'San Francisco',status:'aberto',sc:null,sf:null},
+  {id:30,grupo:'D',rodada:'2ª',data:'19/06',hora:'16:00',casa:'Estados Unidos',fora:'Austrália',cidade:'Seattle',status:'aberto',sc:null,sf:null},
+  {id:31,grupo:'C',rodada:'2ª',data:'19/06',hora:'19:00',casa:'Escócia',fora:'Marrocos',cidade:'Boston',status:'aberto',sc:null,sf:null},
+  {id:32,grupo:'C',rodada:'2ª',data:'19/06',hora:'22:00',casa:'Brasil',fora:'Haiti',cidade:'Filadélfia',status:'aberto',sc:null,sf:null},
+  {id:33,grupo:'H',rodada:'2ª',data:'20/06',hora:'14:00',casa:'Holanda',fora:'Ucrânia',cidade:'Houston',status:'aberto',sc:null,sf:null},
+  {id:34,grupo:'G',rodada:'2ª',data:'20/06',hora:'17:00',casa:'Alemanha',fora:'Costa do Marfim',cidade:'Toronto',status:'aberto',sc:null,sf:null},
+  {id:35,grupo:'I',rodada:'2ª',data:'20/06',hora:'21:00',casa:'Equador',fora:'Curaçao',cidade:'Kansas City',status:'aberto',sc:null,sf:null},
+  {id:36,grupo:'J',rodada:'2ª',data:'21/06',hora:'01:00',casa:'Tunísia',fora:'Japão',cidade:'Monterrey',status:'aberto',sc:null,sf:null},
+  {id:37,grupo:'K',rodada:'2ª',data:'21/06',hora:'13:00',casa:'Espanha',fora:'Arábia Saudita',cidade:'Atlanta',status:'aberto',sc:null,sf:null},
+  {id:38,grupo:'L',rodada:'2ª',data:'21/06',hora:'16:00',casa:'Bélgica',fora:'Irã',cidade:'Los Angeles',status:'aberto',sc:null,sf:null},
+  {id:39,grupo:'K',rodada:'2ª',data:'21/06',hora:'19:00',casa:'Uruguai',fora:'Cabo Verde',cidade:'Miami',status:'aberto',sc:null,sf:null},
+  {id:40,grupo:'L',rodada:'2ª',data:'21/06',hora:'22:00',casa:'Nova Zelândia',fora:'Egito',cidade:'Vancouver',status:'aberto',sc:null,sf:null},
+  {id:41,grupo:'A',rodada:'2ª',data:'22/06',hora:'14:00',casa:'Argentina',fora:'Áustria',cidade:'Dallas',status:'aberto',sc:null,sf:null},
+  {id:42,grupo:'B',rodada:'2ª',data:'22/06',hora:'18:00',casa:'França',fora:'Iraque',cidade:'Filadélfia',status:'aberto',sc:null,sf:null},
+  {id:43,grupo:'A',rodada:'2ª',data:'22/06',hora:'21:00',casa:'Noruega',fora:'Senegal',cidade:'Nova York/NJ',status:'aberto',sc:null,sf:null},
+  {id:44,grupo:'B',rodada:'2ª',data:'23/06',hora:'00:00',casa:'Jordânia',fora:'Argélia',cidade:'San Francisco',status:'aberto',sc:null,sf:null},
+  {id:45,grupo:'F',rodada:'2ª',data:'23/06',hora:'14:00',casa:'Portugal',fora:'Uzbequistão',cidade:'Houston',status:'aberto',sc:null,sf:null},
+  {id:46,grupo:'F',rodada:'2ª',data:'23/06',hora:'17:00',casa:'Inglaterra',fora:'Gana',cidade:'Boston',status:'aberto',sc:null,sf:null},
+  {id:47,grupo:'F',rodada:'2ª',data:'23/06',hora:'20:00',casa:'Panamá',fora:'Croácia',cidade:'Toronto',status:'aberto',sc:null,sf:null},
+  {id:48,grupo:'D',rodada:'2ª',data:'23/06',hora:'23:00',casa:'Colômbia',fora:'RD Congo',cidade:'Guadalajara',status:'aberto',sc:null,sf:null},
+  {id:49,grupo:'F',rodada:'3ª',data:'24/06',hora:'16:00',casa:'Suíça',fora:'Canadá',cidade:'Vancouver',status:'aberto',sc:null,sf:null},
+  {id:50,grupo:'C',rodada:'3ª',data:'24/06',hora:'16:00',casa:'Itália',fora:'Catar',cidade:'Seattle',status:'aberto',sc:null,sf:null},
+  {id:51,grupo:'C',rodada:'3ª',data:'24/06',hora:'19:00',casa:'Escócia',fora:'Brasil',cidade:'Miami',status:'aberto',sc:null,sf:null},
+  {id:52,grupo:'C',rodada:'3ª',data:'24/06',hora:'19:00',casa:'Marrocos',fora:'Haiti',cidade:'Atlanta',status:'aberto',sc:null,sf:null},
+  {id:53,grupo:'B',rodada:'3ª',data:'24/06',hora:'22:00',casa:'Dinamarca',fora:'México',cidade:'Cidade do México',status:'aberto',sc:null,sf:null},
+  {id:54,grupo:'B',rodada:'3ª',data:'24/06',hora:'22:00',casa:'África do Sul',fora:'Coreia do Sul',cidade:'Monterrey',status:'aberto',sc:null,sf:null},
+  {id:55,grupo:'I',rodada:'3ª',data:'25/06',hora:'17:00',casa:'Equador',fora:'Alemanha',cidade:'Nova York/NJ',status:'aberto',sc:null,sf:null},
+  {id:56,grupo:'I',rodada:'3ª',data:'25/06',hora:'17:00',casa:'Curaçao',fora:'Costa do Marfim',cidade:'Filadélfia',status:'aberto',sc:null,sf:null},
+  {id:57,grupo:'H',rodada:'3ª',data:'25/06',hora:'20:00',casa:'Japão',fora:'Ucrânia',cidade:'Dallas',status:'aberto',sc:null,sf:null},
+  {id:58,grupo:'J',rodada:'3ª',data:'25/06',hora:'20:00',casa:'Tunísia',fora:'Holanda',cidade:'Kansas City',status:'aberto',sc:null,sf:null},
+  {id:59,grupo:'E',rodada:'3ª',data:'25/06',hora:'23:00',casa:'Turquia',fora:'Estados Unidos',cidade:'Los Angeles',status:'aberto',sc:null,sf:null},
+  {id:60,grupo:'E',rodada:'3ª',data:'25/06',hora:'23:00',casa:'Paraguai',fora:'Austrália',cidade:'San Francisco',status:'aberto',sc:null,sf:null},
+  {id:61,grupo:'A',rodada:'3ª',data:'26/06',hora:'16:00',casa:'Noruega',fora:'França',cidade:'Boston',status:'aberto',sc:null,sf:null},
+  {id:62,grupo:'A',rodada:'3ª',data:'26/06',hora:'16:00',casa:'Senegal',fora:'Iraque',cidade:'Toronto',status:'aberto',sc:null,sf:null},
+  {id:63,grupo:'K',rodada:'3ª',data:'26/06',hora:'21:00',casa:'Cabo Verde',fora:'Arábia Saudita',cidade:'Houston',status:'aberto',sc:null,sf:null},
+  {id:64,grupo:'K',rodada:'3ª',data:'26/06',hora:'21:00',casa:'Uruguai',fora:'Espanha',cidade:'Guadalajara',status:'aberto',sc:null,sf:null},
+  {id:65,grupo:'L',rodada:'3ª',data:'27/06',hora:'00:00',casa:'Egito',fora:'Irã',cidade:'Seattle',status:'aberto',sc:null,sf:null},
+  {id:66,grupo:'L',rodada:'3ª',data:'27/06',hora:'00:00',casa:'Nova Zelândia',fora:'Bélgica',cidade:'Vancouver',status:'aberto',sc:null,sf:null},
+  {id:67,grupo:'F',rodada:'3ª',data:'27/06',hora:'18:00',casa:'Panamá',fora:'Inglaterra',cidade:'Nova York/NJ',status:'aberto',sc:null,sf:null},
+  {id:68,grupo:'F',rodada:'3ª',data:'27/06',hora:'18:00',casa:'Croácia',fora:'Gana',cidade:'Filadélfia',status:'aberto',sc:null,sf:null},
+  {id:69,grupo:'D',rodada:'3ª',data:'27/06',hora:'20:30',casa:'Colômbia',fora:'Portugal',cidade:'Miami',status:'aberto',sc:null,sf:null},
+  {id:70,grupo:'D',rodada:'3ª',data:'27/06',hora:'20:30',casa:'RD Congo',fora:'Uzbequistão',cidade:'Atlanta',status:'aberto',sc:null,sf:null},
+  {id:71,grupo:'B',rodada:'3ª',data:'27/06',hora:'23:00',casa:'Argélia',fora:'Áustria',cidade:'Kansas City',status:'aberto',sc:null,sf:null},
+  {id:72,grupo:'B',rodada:'3ª',data:'27/06',hora:'23:00',casa:'Jordânia',fora:'Argentina',cidade:'Dallas',status:'aberto',sc:null,sf:null},
+];
+
+function getFlag(t){const f={'Brasil':'🇧🇷','Argentina':'🇦🇷','França':'🇫🇷','Alemanha':'🇩🇪','Portugal':'🇵🇹','Espanha':'🇪🇸','Inglaterra':'🏴󠁧󠁢󠁥󠁮󠁧󠁿','Holanda':'🇳🇱','Croácia':'🇭🇷','Uruguai':'🇺🇾','México':'🇲🇽','Estados Unidos':'🇺🇸','Canadá':'🇨🇦','Austrália':'🇦🇺','Japão':'🇯🇵','Coreia do Sul':'🇰🇷','Marrocos':'🇲🇦','Senegal':'🇸🇳','Gana':'🇬🇭','Egito':'🇪🇬','África do Sul':'🇿🇦','Tunísia':'🇹🇳','Costa do Marfim':'🇨🇮','Arábia Saudita':'🇸🇦','Irã':'🇮🇷','Iraque':'🇮🇶','Jordânia':'🇯🇴','Catar':'🇶🇦','Suíça':'🇨🇭','Bélgica':'🇧🇪','Dinamarca':'🇩🇰','Noruega':'🇳🇴','Áustria':'🇦🇹','Escócia':'🏴󠁧󠁢󠁳󠁣󠁴󠁿','Itália':'🇮🇹','Haiti':'🇭🇹','Paraguai':'🇵🇾','Equador':'🇪🇨','Colômbia':'🇨🇴','Uzbequistão':'🇺🇿','RD Congo':'🇨🇩','Ucrânia':'🇺🇦','Curaçao':'🇨🇼','Argélia':'🇩🇿','Cabo Verde':'🇨🇻','Turquia':'🇹🇷','Nova Zelândia':'🇳🇿','Panamá':'🇵🇦'};return f[t]||'🏳️';}
+function statusInfo(s){if(s==='aberto')return{cls:'status-aberto',txt:'Aberto para Palpites'};if(s==='fechado')return{cls:'status-fechado',txt:'Palpites Encerrados'};if(s==='ao_vivo')return{cls:'status-ao_vivo',txt:'🔴 AO VIVO'};return{cls:'status-encerrado',txt:'Encerrado'};}
+function hasPalpite(id){return STATE.palpites.some(p=>p.gameId===id);}
+function getPlayers(t){return PLAYERS[t]||['Jogador 1','Jogador 2','Jogador 3','Jogador 4','Jogador 5','Jogador 6','Jogador 7','Jogador 8','Jogador 9','Jogador 10','Jogador 11'];}
+function save(){localStorage.setItem('ca_user',JSON.stringify(STATE.user));localStorage.setItem('ca_palpites',JSON.stringify(STATE.palpites));}
+function load(){const u=localStorage.getItem('ca_user');const p=localStorage.getItem('ca_palpites');if(u)STATE.user=JSON.parse(u);if(p)STATE.palpites=JSON.parse(p);}
+
+function renderGames(){
+  const el=document.getElementById('games-list');
+  let html='',lastRound='';
+  GAMES.forEach(g=>{
+    if(g.rodada!==lastRound){html+=`<div class="round-divider">${g.rodada} Rodada</div>`;lastRound=g.rodada;}
+    const st=statusInfo(g.status),done=hasPalpite(g.id),canBet=g.status==='aberto'&&!done;
+    const score=g.sc!==null?`<span class="score-live">${g.sc} – ${g.sf}</span>`:`<span class="vs-text">VS</span>`;
+    html+=`<div class="game-card"><div class="game-meta"><span class="game-group">Grupo ${g.grupo}</span><span class="status-badge ${st.cls}">${st.txt}</span></div><div class="game-teams"><div class="team-side"><span class="team-flag">${getFlag(g.casa)}</span><span class="team-name">${g.casa}</span></div><div class="vs-block">${score}</div><div class="team-side"><span class="team-flag">${getFlag(g.fora)}</span><span class="team-name">${g.fora}</span></div></div><div class="game-footer"><span class="game-dt">📅 ${g.data} ⏰ ${g.hora}</span>${canBet?`<button class="btn-palpitar" onclick="openModal(${g.id})">⚡ PALPITAR</button>`:done?`<span class="already-done">✅ Feito</span>`:`<span class="btn-closed">${g.status==='encerrado'?'Encerrado':'Fechado'}</span>`}</div></div>`;
+  });
+  el.innerHTML=html;
+}
+
+function renderRanking(){
+  const el=document.getElementById('ranking-list');
+  const all=[...MOCK_RANKING,{name:STATE.user?.name||'Você',pts:STATE.palpites.length,palpites:STATE.palpites.length,acertos:33,move:'up',isUser:true}].sort((a,b)=>b.pts-a.pts);
+  let html='';
+  all.forEach((r,i)=>{
+    const medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':'';
+    const pc=i===0?'gold':i===1?'silver':i===2?'bronze':'';
+    const mv=r.move==='up'?'⬆':r.move==='down'?'⬇':'➖';
+    const mc=r.move==='up'?'#22C55E':r.move==='down'?'#EF4444':'#6B7280';
+    html+=`<div class="rank-card" style="${r.isUser?'border-color:var(--green-neon);':''}"><div class="rank-row"><span class="rank-pos ${pc}">${medal||i+1}</span><div class="rank-avatar">${r.name[0]}</div><div class="rank-info"><div class="rank-name">${r.name}${r.isUser?'<span class="you-tag">● você</span>':''}</div><div class="rank-stats">${r.palpites} palpites · ${r.acertos}% acertos</div></div><span class="rank-pts">${r.pts}</span><span class="rank-move" style="color:${mc}">${mv}</span></div></div>`;
+  });
+  html+=`<p style="text-align:center;font-size:11px;color:rgba(255,255,255,0.25);margin:14px 0 70px">Atualizado após cada partida encerrada</p>`;
+  el.innerHTML=html;
+}
+
+function renderMeus(){
+  const el=document.getElementById('meus-list');
+  if(!STATE.palpites.length){el.innerHTML=`<div class="empty-state"><div class="empty-icon">⚽</div><div class="empty-txt">Você ainda não fez nenhum palpite.<br>Vá para Jogos e comece a torcer!</div></div>`;return;}
+  let html='';
+  STATE.palpites.forEach(p=>{
+    const g=GAMES.find(x=>x.id===p.gameId);if(!g)return;
+    const isEnc=g.status==='encerrado';
+    html+=`<div class="mp-card"><div class="mp-header"><span class="mp-game">${getFlag(g.casa)} ${g.casa} × ${getFlag(g.fora)} ${g.fora}</span>${isEnc?`<span class="mp-pts">1pt</span>`:`<span style="font-size:11px;color:var(--yellow)">⏳</span>`}</div><div class="mp-info">📅 ${g.data} · Grupo ${g.grupo} · ${g.rodada} rodada</div><div class="mp-tags"><span class="tag tag-pend">Palpite: ${p.homeGoals}–${p.awayGoals}</span><span class="tag tag-pend">${p.winner}</span>${p.player?`<span class="tag tag-pend">⚽ ${p.player}</span>`:''}${isEnc?`<span class="tag tag-hit">✅ +1pt</span>`:''}</div></div>`;
+  });
+  el.innerHTML=html;
+}
+
+function renderConquistas(){
+  const el=document.getElementById('ach-grid');
+  el.innerHTML=ACHIEVEMENTS.map(a=>`<div class="ach-card"><div class="ach-icon">${a.icon}</div><div class="ach-name">${a.name}</div><div class="ach-desc">${a.desc}</div><div class="ach-lock">🔒 Bloqueado</div></div>`).join('');
+}
+
+function updatePts(){document.getElementById('user-pts').textContent=STATE.palpites.filter(p=>GAMES.find(g=>g.id===p.gameId)?.status==='encerrado').length;}
+function goTo(s){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));document.getElementById(s).classList.add('active');}
+function switchTab(tab,btn){document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.getElementById('tab-'+tab).classList.add('active');btn.classList.add('active');if(tab==='ranking')renderRanking();if(tab==='meus')renderMeus();if(tab==='conquistas')renderConquistas();}
+
+function doLogin(){
+  const name=document.getElementById('inp-name').value.trim(),email=document.getElementById('inp-email').value.trim();
+  if(!name||!email){showNotif('Preencha nome e e-mail','⚠️');return;}
+  STATE.user={name,email};save();
+  document.getElementById('user-name-display').textContent=name.split(' ')[0];
+  renderGames();updatePts();goTo('main');showNotif('Bem-vindo ao Craques ABMAIS! ⚽','🏆');
+}
+
+let currentGameId=null;
+function openModal(gameId){
+  currentGameId=gameId;STATE.winner='';
+  const g=GAMES.find(x=>x.id===gameId);
+  document.getElementById('modal-teams').innerHTML=`<div class="m-team"><div class="m-flag">${getFlag(g.casa)}</div><div class="m-name">${g.casa}</div></div><span class="m-vs">VS</span><div class="m-team"><div class="m-flag">${getFlag(g.fora)}</div><div class="m-name">${g.fora}</div></div>`;
+  document.getElementById('score-home-label').textContent=g.casa;
+  document.getElementById('score-away-label').textContent=g.fora;
+  document.getElementById('inp-home-goals').value=0;
+  document.getElementById('inp-away-goals').value=0;
+  document.getElementById('winner-row').innerHTML=`<button class="w-btn" onclick="setWinner('${g.casa}',this)">${getFlag(g.casa)} ${g.casa}</button><button class="w-btn" onclick="setWinner('empate',this)">🤝 Empate</button><button class="w-btn" onclick="setWinner('${g.fora}',this)">${getFlag(g.fora)} ${g.fora}</button>`;
+  const players=[...new Set([...getPlayers(g.casa),...getPlayers(g.fora)])];
+  document.getElementById('player-sel').innerHTML='<option value="">Selecione um jogador...</option>'+players.map(p=>`<option>${p}</option>`).join('');
+  document.getElementById('modal').classList.add('open');
+}
+function setWinner(w,btn){STATE.winner=w;document.querySelectorAll('.w-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+function closeModal(e){if(e.target===document.getElementById('modal'))closeModalDirect();}
+function closeModalDirect(){document.getElementById('modal').classList.remove('open');currentGameId=null;STATE.winner='';}
+
+function savePalpite(){
+  if(!STATE.winner){showNotif('Escolha o vencedor!','⚠️');return;}
+  STATE.palpites.push({gameId:currentGameId,homeGoals:parseInt(document.getElementById('inp-home-goals').value)||0,awayGoals:parseInt(document.getElementById('inp-away-goals').value)||0,winner:STATE.winner,player:document.getElementById('player-sel').value,ts:new Date().toISOString()});
+  save();closeModalDirect();renderGames();updatePts();
+  const t=document.getElementById('success-toast');t.classList.add('open');setTimeout(()=>t.classList.remove('open'),2400);
+  fireConfetti();
+}
+
+let notifTimer;
+function showNotif(msg,icon='🔔'){
+  document.getElementById('notif-msg').textContent=msg;document.getElementById('notif-icon').textContent=icon;
+  const nb=document.getElementById('notif-bar');nb.classList.add('open');
+  clearTimeout(notifTimer);notifTimer=setTimeout(()=>nb.classList.remove('open'),3200);
+}
+function fireConfetti(){
+  const colors=['#FFC107','#00E676','#3B82F6','#EF4444','#FFFFFF','#FFD54F'];
+  for(let i=0;i<28;i++){
+    const el=document.createElement('div');el.className='confetti-piece';
+    el.style.cssText=`left:${Math.random()*100}vw;width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;background:${colors[Math.floor(Math.random()*colors.length)]};animation-duration:${1.8+Math.random()*1.5}s;animation-delay:${Math.random()*0.6}s;`;
+    document.body.appendChild(el);el.addEventListener('animationend',()=>el.remove());
+  }
+}
+
+load();
+if(STATE.user){document.getElementById('user-name-display').textContent=STATE.user.name.split(' ')[0];renderGames();updatePts();goTo('main');}
+else{goTo('splash');}
+</script>
+</body>
+</html>
